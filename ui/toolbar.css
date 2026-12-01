@@ -49,3 +49,7 @@ body.estesa .min { display: none; }
 body.tasti .trade, body.tasti .new, body.tasti .out, body.tasti .sep, body.tasti .note-in, body.tasti .note-btn { display: none; }
 body.tasti .ext { display: inline-flex; }
 body.tasti .note-in.ext { display: none; }
+
+.snap { width: 28px; padding: 0; justify-content: center; color: var(--muted); border-color: var(--line); }
+.snap:hover:not(:disabled) { background: #232830; color: var(--text); }
+.snap:disabled { opacity: .28; cursor: default; }

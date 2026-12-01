@@ -1,5 +1,7 @@
 // Elenco delle novità, dalla più recente. Per ogni nuova versione aggiungi una voce in cima.
 window.NOVITA = [
+  { v: '0.15.18', titolo: 'Foto al grafico durante il trade', righe: [
+    ['Nuovo', 'Nella barra c\'è un tasto con la fotocamera: mentre un trade è aperto scatta una foto del grafico e la aggiunge a quel trade. Puoi farne quante vuoi finché non lo chiudi. Nel Journal le trovi nella galleria del trade, con l\'etichetta "In corso 1", "In corso 2"… che puoi rinominare.'] ] },
   { v: '0.15.15', titolo: 'Simbolo, finestre e prezzi', righe: [
     ['Corretto', 'Simbolo: la barra riconosce anche il nome esteso dello strumento (per esempio "Micro E-mini NASDAQ-100 Index Futures" diventa MNQ).'],
     ['Nuovo', 'Dopo la calibrazione puoi correggere il simbolo letto direttamente nel riepilogo: la barra lo ricorda. Lo impara anche quando lo correggi nella finestra di conferma di un trade.'],

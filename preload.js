@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('api', {
   // barra
   newTrade: () => ipcRenderer.invoke('toolbar:new'),
   closeTrade: (outcome) => ipcRenderer.invoke('toolbar:close', outcome),
+  snapTrade: () => ipcRenderer.invoke('toolbar:snap'),
   calibrate: () => ipcRenderer.invoke('toolbar:calibrate'),
   openJournal: () => ipcRenderer.invoke('toolbar:journal'),
   openLink: () => ipcRenderer.invoke('toolbar:link'),

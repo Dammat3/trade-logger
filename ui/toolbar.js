@@ -12,7 +12,8 @@ function render() {
   dot.setAttribute('aria-label', dot.title);
   $('trade').innerHTML = open ? `${esc(open.symbol || '')} <span class="${open.direction === 'SHORT' ? 'short' : 'long'}">${open.direction === 'SHORT' ? '▼' : '▲'}</span>${open.count > 1 ? `<span class="more-open">+${open.count - 1}</span>` : ''}` : '';
   $('trade').title = open ? `${tr}${open.count > 1 ? ` (+${open.count - 1} altri aperti)` : ''}\nClicca per vedere, chiudere o eliminare i trade aperti` : tr;
-  for (const id of ['tp', 'sl', 'man']) $(id).disabled = !open;
+  for (const id of ['tp', 'sl', 'man', 'snap']) $(id).disabled = !open;
+  $('snap').title = open ? 'Foto al grafico: la aggiungo al trade aperto (si vede nel Journal)' : 'Foto al grafico (serve un trade aperto)';
   document.body.className = mode;
   const who = values.target === 'trade' ? 'del trade aperto' : 'del prossimo trade';
   $('setup').querySelector('.lbl').textContent = values.setup || 'Setup';
@@ -34,6 +35,7 @@ $('new').onclick = () => api.newTrade();
 $('tp').onclick = () => api.closeTrade('TP');
 $('sl').onclick = () => api.closeTrade('SL');
 $('man').onclick = () => api.closeTrade('MANUALE');
+$('snap').onclick = () => api.snapTrade();
 $('more').onclick = () => api.menu();
 $('trade').onclick = () => { const r = $('trade').getBoundingClientRect(); api.openTrades({ x: r.left, y: r.bottom + 2 }); };
 const below = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.bottom + 2 }; };

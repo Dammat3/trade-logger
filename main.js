@@ -359,7 +359,8 @@ function saveShot(img, prefix) {
 function isTradeSea() {
   try {
     const c = getConfig(), p = (c.platforms || {})[c.activePlatform] || {};
-    return /tradesea/i.test(String(p.name || '')) || /tradesea/i.test(String(c.activePlatform || ''));
+    const re = /trade[\s_-]*sea/i;
+    return re.test(String(p.name || '')) || re.test(String(c.activePlatform || ''));
   } catch (e) { return false; }
 }
 // \"102.702,5\" o \"1,234.50\" o \"122\" -> numero (l'ultimo separatore è quello dei decimali, tranne 3 cifre dopo un solo separatore = migliaia)
@@ -1184,6 +1185,34 @@ async function newTrade() {
   if (quickOpenOk(od)) saveQuick(od); else openConfirm(od);
 }
 
+// Foto al grafico mentre un trade è aperto: si aggiunge alle immagini del trade (le stesse che il Journal mostra nella galleria)
+async function snapTrade() {
+  const trade = openTrade();
+  if (!trade) {
+    await dialog.showMessageBox({ type: 'info', message: 'Non c\'è nessun trade aperto.', detail: 'La foto si può scattare solo mentre un trade è aperto: viene aggiunta a quel trade.' });
+    return;
+  }
+  if (!isCalibrated()) {
+    await dialog.showMessageBox({ type: 'info', message: 'Prima serve la calibrazione', detail: 'Indica l\'area del grafico da fotografare (menu dei tre puntini, Configurazione guidata).' });
+    return;
+  }
+  status('Scatto la foto…');
+  const { img } = await capture();
+  let cfg = useScreenProfile(img, getConfig());
+  const lay = await layoutFor(img); cfg = lay.cfg;
+  const file = saveShot(forJournal(img, cfg), 'durante');
+  let n = 0;
+  const x = store.patchTrade(trade.id, (cur) => {
+    n = (cur.images || []).filter((i) => /^In corso/.test(i.timeframe || '')).length + 1;
+    return { images: [...(cur.images || []), { id: store.newId('i'), file: store.shotRel(file), timeframe: `In corso ${n}`, created_at: store.nowIso() }] };
+  }, { bump: true });
+  if (!x) { try { fs.unlinkSync(file); } catch { /* niente */ } throw new Error('Il trade non c\'è più (chiuso o eliminato nel frattempo).'); }
+  tradesChanged();
+  syncAll();
+  status(`Foto ${n} aggiunta al trade ✓`);
+  setTimeout(() => status('Pronto'), 3500);
+}
+
 async function closeTrade(outcome, tradeId = null) {
   const opens = getTrades().filter((t) => t.status === 'aperto');
   const trade = tradeId ? opens.find((t) => t.id === tradeId) : opens.pop();
@@ -1430,6 +1459,7 @@ ipcMain.on('toolbar:drag-end', () => {
 // ---------- comunicazione con le finestre ----------
 ipcMain.handle('toolbar:new', () => guarded(newTrade));
 ipcMain.handle('toolbar:close', (_e, outcome) => guarded(() => closeTrade(outcome)));
+ipcMain.handle('toolbar:snap', () => guarded(snapTrade));
 ipcMain.handle('toolbar:calibrate', () => guarded(openCalibration));
 // Il Journal è un programma a parte: lo apro se è installato, ma la barra funziona anche senza.
 function journalExePath() {
